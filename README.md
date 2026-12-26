@@ -165,11 +165,6 @@ physicshower/
 ## GitHub 统计
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=WangZiCh&repo=physicshower&show_icons=true&hide_border=true" alt="GitHub 统计" height="165" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=WangZiCh&repo=physicshower&layout=compact&hide_border=true" alt="主要语言" height="165" />
-</p>
-
-<p align="center">
   <img src="https://api.star-history.com/svg?repos=WangZiCh/physicshower&type=Date" alt="Star 历史" width="600" />
 </p>
 
