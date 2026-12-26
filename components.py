@@ -66,6 +66,9 @@ class CircuitComponent(QGraphicsItem):
         return QRectF(-self.width/2, -self.height/2, self.width, self.height)
 
     def itemChange(self, change, value):
+        if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange:
+            # 限制元件按 10x10 像素网格移动
+            return QPointF(round(value.x() / 10) * 10, round(value.y() / 10) * 10)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             # 更新端口本地坐标
             self.left_port.local_pos = self.get_left_port()
@@ -94,7 +97,7 @@ class CircuitComponent(QGraphicsItem):
     def get_left_port(self) -> QPointF:
         if self.comp_type == "rheostat":
             # 滑动变阻器左端点：下方长方形左侧
-            return QPointF(-self.width/2, 12)
+            return QPointF(-self.width/2, 10)
         return QPointF(-self.width/2, 0)
 
     def get_right_port(self) -> QPointF:
@@ -243,22 +246,22 @@ class CircuitComponent(QGraphicsItem):
         
         # 下方长方形（电阻体）
         rect_y = center.y() + self.height/4
-        painter.drawRect(QRectF(center.x() - 20, rect_y - 6, 40, 16))
+        painter.drawRect(QRectF(center.x() - 20, rect_y - 7, 40, 14))
         
         # 箭头水平位置随 position 变化（0%最左，100%最右）
         arrow_x = center.x() - 17 + (position / 100.0) * 34
         arrow_y = center.y() - self.height/4
         
         # 连接线（从箭头位置到电阻体）
-        painter.drawLine(arrow_x, arrow_y, arrow_x, rect_y - 6)
+        painter.drawLine(arrow_x, arrow_y, arrow_x, rect_y - 7)
         # 箭头头部
-        painter.drawLine(arrow_x, rect_y - 6, arrow_x + 3, rect_y - 12)
-        painter.drawLine(arrow_x, rect_y - 6, arrow_x - 3, rect_y - 12)
+        painter.drawLine(arrow_x, rect_y - 7, arrow_x + 3, rect_y - 12)
+        painter.drawLine(arrow_x, rect_y - 7, arrow_x - 3, rect_y - 12)
         painter.drawLine(arrow_x, arrow_y, 20, arrow_y)
         # 阻值标注
         R = self.params.get('resistance', 10.0)
         painter.setPen(QPen(QColor(80, 80, 80), 1))
-        painter.drawText(rect.adjusted(0, -25, 0, 0),
+        painter.drawText(rect.adjusted(0, -2, 0, -2),
                          Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom,
                          f"{R:.0f}Ω")
         painter.setPen(QPen(QColor(0, 0, 0), 2))
@@ -333,4 +336,4 @@ def create_component(comp_type: str, pos: QPointF) -> CircuitComponent:
         "diode":     20
     }
     width = widths.get(comp_type, 60)
-    return CircuitComponent(comp_type, pos, width=width)
+    return CircuitComponent(comp_type, pos + QPointF(0, 1), width=width)

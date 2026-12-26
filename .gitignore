@@ -11,6 +11,8 @@ dist/
 venv/
 .venv/
 env/
+physic/
+
 
 # IDE
 .idea/

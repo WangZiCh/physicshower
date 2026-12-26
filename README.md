@@ -4,8 +4,8 @@
 
 ## 功能特点 Features
 
-- **丰富的电路元件 Circuit Components**：电池（3V / 内阻 0.5Ω）、电池组（6V / 内阻 1.0Ω）、开关、灯泡、定值电阻、电流表、电压表 Cell(3V/0.5Ω), Battery(6V/1.0Ω), Switch, Light, Resistor, Current Meter, Voltage Meter
-- **自由绘制电路 Circuit Drawing**：点击面板元件添加至画布，按住右键拖拽连接导线（导线严格水平/垂直）Click a component on the panel to add it to the canvas, then hold the right mouse button and drag to connect wires (wires are strictly horizontal/vertical)
+- **丰富的电路元件 Circuit Components**：电池（3V / 内阻 0.5Ω）、电池组（6V / 内阻 1.0Ω）、开关、灯泡、定值电阻、滑动变阻器、二极管（正极在左、负极在右）、电流表、电压表 Cell(3V/0.5Ω), Battery Pack(6V/1.0Ω), Switch, Bulb, Resistor, Rheostat, Diode (anode on the left, cathode on the right), Ammeter, Voltmeter
+- **自由绘制电路 Circuit Drawing**：点击面板元件添加至画布，在元件端口附近按住左键拖拽连接导线（导线严格水平/垂直）Click a component on the panel to add it to the canvas, then hold the left mouse button near a component port and drag to connect wires (wires are strictly horizontal/vertical)
 - **自动仿真 Automatic Simulation**：元件移动、开关切换、导线增删后自动重新求解电路 The circuit is re-solved automatically after components are moved, switches are toggled, or wires are added/removed
 - **实时示数 Real-time Readings**：电流表、电压表显示仿真读数，灯泡亮度随实际功率变化 Ammeters and voltmeters display simulation readings; bulb brightness changes with actual power
 - **短路提醒 Short Circuit Warning**：电池短路（或负载过大）时元件变为橙色警示，不会弹窗打断操作 When the battery is short-circuited (or the load is too large), the component turns orange as a warning, without any pop-up interrupting the operation
@@ -54,7 +54,7 @@ physicshower/
 ## 使用说明 Usage
 
 1. 点击右侧面板中的元件按钮，将其添加到画布 Click a component button on the right panel to add it to the canvas
-2. 在画布空白处按住鼠标右键拖拽，从元件端口拉出导线 Hold the right mouse button on an empty area and drag to pull a wire out from a component port
+2. 在元件端口附近按住鼠标左键拖拽，拉出导线并连接到另一个端口 Hold the left mouse button near a component port and drag to pull a wire out and connect it to another port
 3. 拖动元件调整位置，导线会自动跟随 Drag a component to reposition it; the wires follow automatically
 4. 单击开关可切换通断状态 Single-click a switch to toggle its on/off state
 5. 电路变化后自动刷新仿真，观察各元件示数 The simulation refreshes automatically after circuit changes; observe each component's reading

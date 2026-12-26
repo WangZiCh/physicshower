@@ -446,7 +446,7 @@ class WireItem(QGraphicsPathItem):
                         p4 = QPointF(p3.x(), end.y())
                         path.lineTo(p4)
                     else:
-                        p2 = QPointF(p1.x(), max(end.y(), p1.y())+20)
+                        p2 = QPointF(p1.x(), max(end.y(), p1.y())+30)
                         path.lineTo(p2)
                         p3 = QPointF(end.x() - offset, p2.y())
                         path.lineTo(p3)
@@ -482,7 +482,7 @@ class WireItem(QGraphicsPathItem):
                         p4 = QPointF(p3.x(), end.y())
                         path.lineTo(p4)
                     else:
-                        p2 = QPointF(p1.x(), max(end.y(), p1.y())+20)
+                        p2 = QPointF(p1.x(), max(end.y(), p1.y())+30)
                         path.lineTo(p2)
                         p3 = QPointF(end.x() + offset, p2.y())
                         path.lineTo(p3)
