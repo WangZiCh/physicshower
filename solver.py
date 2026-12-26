@@ -297,12 +297,12 @@ class CircuitSolver:
             if px != py:
                 parent[px] = py
 
-        # 初始化
+        # 初始化（接线柱只有 terminal_port，没有左右端口）
         for comp in components:
-            if hasattr(comp, 'left_port') and comp.left_port:
-                parent[id(comp.left_port)] = id(comp.left_port)
-            if hasattr(comp, 'right_port') and comp.right_port:
-                parent[id(comp.right_port)] = id(comp.right_port)
+            for port_attr in ('left_port', 'right_port', 'terminal_port'):
+                port = getattr(comp, port_attr, None)
+                if port:
+                    parent[id(port)] = id(port)
 
         
         # 导线连接的端口合并
@@ -315,16 +315,11 @@ class CircuitSolver:
         node_counter = 1
 
         for comp in components:
-            if hasattr(comp, 'left_port') and comp.left_port:
-                port_id = id(comp.left_port)
-                root = find(port_id)
-                if root not in port_to_node:
-                    port_to_node[root] = node_counter
-                    node_counter += 1
-                port_to_node[port_id] = port_to_node[root]
-
-            if hasattr(comp, 'right_port') and comp.right_port:
-                port_id = id(comp.right_port)
+            for port_attr in ('left_port', 'right_port', 'terminal_port'):
+                port = getattr(comp, port_attr, None)
+                if not port:
+                    continue
+                port_id = id(port)
                 root = find(port_id)
                 if root not in port_to_node:
                     port_to_node[root] = node_counter

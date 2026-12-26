@@ -50,6 +50,7 @@ class ComponentPanel(QWidget):
             ("resistor", "电阻 ⚡"),
             ("rheostat", "滑动变阻器 🎚"),
             ("diode", "二极管 ▶|"),
+            ("terminal", "接线柱"),
             ("ammeter", "电流表 Ⓐ"),
             ("voltmeter", "电压表 Ⓥ")
         ]

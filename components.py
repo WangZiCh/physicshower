@@ -24,7 +24,8 @@ DEFAULT_PARAMS = {
     "rheostat":  {"resistance": 10.0, "position": 50.0},
     "ammeter":   {"resistance": 1e-6},
     "voltmeter": {"resistance": 1e9},
-    "diode":     {}
+    "diode":     {},
+    "terminal":  {}
 }
 
 
@@ -51,8 +52,15 @@ class CircuitComponent(QGraphicsItem):
         self.sim_warning = False # 是否处于短路警告状态
 
         # 端口对象（solver 通过 id() 识别节点）
-        self.left_port = Port(self.get_left_port(), self)
-        self.right_port = Port(self.get_right_port(), self)
+        self.left_port = None
+        self.right_port = None
+        self.terminal_port = None
+        if comp_type == "terminal":
+            # 接线柱只使用独立的接线柱端点，不使用左右端点
+            self.terminal_port = Port(self.get_terminal_port(), self)
+        else:
+            self.left_port = Port(self.get_left_port(), self)
+            self.right_port = Port(self.get_right_port(), self)
 
         # 画布引用（用于通知导线更新）
         self.canvas = None
@@ -71,8 +79,12 @@ class CircuitComponent(QGraphicsItem):
             return QPointF(round(value.x() / 10) * 10, round(value.y() / 10) * 10)
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             # 更新端口本地坐标
-            self.left_port.local_pos = self.get_left_port()
-            self.right_port.local_pos = self.get_right_port()
+            if self.terminal_port is not None:
+                self.terminal_port.local_pos = self.get_terminal_port()
+            if self.left_port is not None:
+                self.left_port.local_pos = self.get_left_port()
+            if self.right_port is not None:
+                self.right_port.local_pos = self.get_right_port()
             if self.canvas is not None:
                 self.canvas.update_wires_for_component(self)
         return super().itemChange(change, value)
@@ -106,11 +118,32 @@ class CircuitComponent(QGraphicsItem):
             return QPointF(self.width/2, -self.height/4)
         return QPointF(self.width/2, 0)
 
+    def get_terminal_port(self) -> QPointF:
+        # 接线柱端点：元件中心
+        return QPointF(0, 0)
+
     def get_left_port_scene_pos(self) -> QPointF:
         return self.mapToScene(self.get_left_port())
 
     def get_right_port_scene_pos(self) -> QPointF:
         return self.mapToScene(self.get_right_port())
+
+    def get_port(self, port_type: str):
+        """按端口类型获取端口对象：'left' / 'right' / 'terminal'"""
+        if port_type == 'left':
+            return self.left_port
+        if port_type == 'right':
+            return self.right_port
+        if port_type == 'terminal':
+            return self.terminal_port
+        return None
+
+    def get_port_scene_pos(self, port_type: str) -> QPointF:
+        """按端口类型获取端口场景坐标"""
+        port = self.get_port(port_type)
+        if port is None:
+            return self.scenePos()
+        return self.mapToScene(port.local_pos)
 
     # ── 主绘制 ──────────────────────────────────────────────
     def paint(self, painter: QPainter, option, widget=None):
@@ -135,6 +168,8 @@ class CircuitComponent(QGraphicsItem):
             self.draw_meter(painter, rect, "V")
         elif self.comp_type == "diode":
             self.draw_diode(painter, rect)
+        elif self.comp_type == "terminal":
+            self.draw_terminal(painter, rect)
 
     # ── 各元件绘制 ──────────────────────────────────────────
     def draw_battery(self, painter: QPainter, rect: QRectF):
@@ -321,6 +356,13 @@ class CircuitComponent(QGraphicsItem):
         painter.drawLine(center.x() + 10, center.y() - 11.5,
                          center.x() + 10, center.y() + 11.5)
 
+    def draw_terminal(self, painter: QPainter, rect: QRectF):
+        """绘制接线柱：中心圆点"""
+        center = rect.center()
+        painter.setBrush(QBrush(QColor(0, 0, 0)))
+        painter.drawEllipse(center, 3, 3)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
 
 def create_component(comp_type: str, pos: QPointF) -> CircuitComponent:
     """工厂函数：创建元件"""
@@ -333,7 +375,8 @@ def create_component(comp_type: str, pos: QPointF) -> CircuitComponent:
         "rheostat":  40,
         "ammeter":   36,
         "voltmeter": 36,
-        "diode":     20
+        "diode":     20,
+        "terminal":  6
     }
     width = widths.get(comp_type, 60)
     return CircuitComponent(comp_type, pos + QPointF(0, 1), width=width)

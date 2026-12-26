@@ -387,9 +387,9 @@ class WireItem(QGraphicsPathItem):
     def __init__(self, start_comp, start_port, end_comp, end_port):
         super().__init__()
         self.start_comp = start_comp
-        self.start_port = start_port  # 'left' 或 'right'
+        self.start_port = start_port  # 'left' / 'right' / 'terminal'
         self.end_comp = end_comp
-        self.end_port = end_port      # 'left' 或 'right'
+        self.end_port = end_port      # 'left' / 'right' / 'terminal'
         self.setPen(QPen(QColor(0, 0, 0), 2))
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
         self.setAcceptHoverEvents(True)
@@ -411,31 +411,103 @@ class WireItem(QGraphicsPathItem):
                     canvas.delete_wire(self)
     
     def _port_pos(self, comp, port_type):
-        if port_type == 'left':
-            return comp.get_left_port_scene_pos()
-        return comp.get_right_port_scene_pos()
+        return comp.get_port_scene_pos(port_type)
     
     def update_position(self):
         """根据当前元件位置更新导线（横平竖直）"""
         start = self._port_pos(self.start_comp, self.start_port)
         end = self._port_pos(self.end_comp, self.end_port)
-        
+                
+        offset = 10  # 离开元件的初始距离
+        start_port = self.start_port
+        end_port = self.end_port
         # 创建横平竖直的路径
         path = QPainterPath()
         path.moveTo(start)
+
+        # 接线柱到接线柱：先对齐 x，再对齐 y
+        if start_port == 'terminal' and end_port == 'terminal':
+            p1 = QPointF(end.x(), start.y())
+            path.lineTo(p1)
+            path.lineTo(end)
+            self.setPath(path)
+            return
+
+        # 左/右端点连接到接线柱
+        if end_port == 'terminal':
+            if start_port == 'left':
+                if (start.x() < end.x()) and (abs(start.y() - end.y()) < 40):
+                    p2 = QPointF(start.x() - offset, start.y())
+                    path.lineTo(p2)
+                    p3 = QPointF(start.x() - offset, max(start.y(), end.y()) + 30)
+                    path.lineTo(p3)
+                    p4 = QPointF(end.x(), p3.y())
+                    path.lineTo(p4)
+                else:
+                    p1 = QPointF(min(start.x() - offset, end.x()), start.y())
+                    path.lineTo(p1)
+                    p2 = QPointF(min(start.x() - offset, end.x()), end.y())
+                    path.lineTo(p2)
+            else:
+                if (start.x() > end.x()) and (abs(start.y() - end.y()) < 40):
+                    p2 = QPointF(start.x() + offset, start.y())
+                    path.lineTo(p2)
+                    p3 = QPointF(start.x() + offset, max(start.y(), end.y()) + 30)
+                    path.lineTo(p3)
+                    p4 = QPointF(end.x(), p3.y())
+                    path.lineTo(p4)
+                else:
+                    p1 = QPointF(max(start.x() + offset, end.x()), start.y())
+                    path.lineTo(p1)
+                    p2 = QPointF(max(start.x() + offset, end.x()), end.y())
+                    path.lineTo(p2)
+            path.lineTo(end)
+            self.setPath(path)
+            return
+
+        # 接线柱连接到左/右端点
+        if start_port == 'terminal':
+            if end_port == 'left':
+                if (end.x() < start.x()) and (abs(end.y() - start.y()) < 40):
+                    p2 = QPointF(start.x(), max(end.y(), start.y())+30)
+                    path.lineTo(p2)
+                    p3 = QPointF(end.x() - offset, p2.y())
+                    path.lineTo(p3)
+                    p4 = QPointF(p3.x(), end.y())
+                    path.lineTo(p4)
+                else:
+                    p1 = QPointF(min(end.x() - offset, start.x()), start.y())
+                    path.lineTo(p1)
+                    p2 = QPointF(min(end.x() - offset, start.x()), end.y())
+                    path.lineTo(p2)
+            else:
+                if (end.x() > start.x()) and (abs(end.y() - start.y()) < 40):
+                    p2 = QPointF(start.x(), max(end.y(), start.y())+30)
+                    path.lineTo(p2)
+                    p3 = QPointF(end.x() + offset, p2.y())
+                    path.lineTo(p3)
+                    p4 = QPointF(p3.x(), end.y())
+                    path.lineTo(p4)
+                else:
+                    p1 = QPointF(max(end.x() + offset, start.x()), start.y())
+                    path.lineTo(p1)
+                    p2 = QPointF(max(end.x() + offset, start.x()), end.y())
+                    path.lineTo(p2)
+            path.lineTo(end)
+            self.setPath(path)
+            return
         
         # 根据端口类型决定初始方向
         # 右端口：先向右走一段，再垂直，最后水平到终点
         # 左端口：先向左走一段，再垂直，最后水平到终点
+
         
-        offset = 10  # 离开元件的初始距离
-        
-        if self.start_port == 'right':
+        if start_port == 'right':
             # 从右端口出发，先向右
             p1 = QPointF(start.x() + offset, start.y())
             path.lineTo(p1)
             
-            if self.end_port == 'left':
+            if end_port == 'left':
                 # 到左端口，先垂直到终点高度，再水平进入
                 if end.x()-offset < start.x()+offset:
                     if abs(end.y() - start.y()) >40 or end.x() > start.x():
@@ -459,7 +531,7 @@ class WireItem(QGraphicsPathItem):
                     path.lineTo(p3)
                     p4 = QPointF(end.x() - offset, end.y())
                     path.lineTo(p4)
-            else:
+            elif end_port == 'right':
                 # 到右端口，先垂直到终点高度，再水平进入
                 p2 = QPointF(max(p1.x(), end.x() + offset), p1.y())
                 path.lineTo(p2)
@@ -467,12 +539,12 @@ class WireItem(QGraphicsPathItem):
                 path.lineTo(p3)
                 p4 = QPointF(end.x() + offset, end.y())
                 path.lineTo(p4)
-        else:  # start_port == 'left'
+        elif start_port == 'left':
             # 从左端口出发，先向左
             p1 = QPointF(start.x() - offset, start.y())
             path.lineTo(p1)
             
-            if self.end_port == 'right':
+            if end_port == 'right':
                 if end.x()+offset > start.x()-offset:
                     if abs(end.y() - start.y()) >40 or end.x() < start.x():
                         p2 = QPointF(p1.x(), (end.y()+start.y())/2)
@@ -495,7 +567,7 @@ class WireItem(QGraphicsPathItem):
                     path.lineTo(p3)
                     p4 = QPointF(end.x() + offset, end.y())
                     path.lineTo(p4)
-            else:
+            elif end_port == 'left':
                 # 到左端口
                 p2 = QPointF(min(p1.x(), end.x() - offset), p1.y())
                 path.lineTo(p2)
@@ -503,7 +575,6 @@ class WireItem(QGraphicsPathItem):
                 path.lineTo(p3)
                 p4 = QPointF(end.x() - offset, end.y())
                 path.lineTo(p4)
-        
         path.lineTo(end)
         self.setPath(path)
 
@@ -590,17 +661,14 @@ class CircuitCanvas(QGraphicsView):
         best_dist = PORT_SNAP_DISTANCE
         
         for comp in self.components:
-            left_pos = comp.get_left_port_scene_pos()
-            dist = (scene_pos - left_pos).manhattanLength()
-            if dist < best_dist:
-                best_dist = dist
-                best = (comp, 'left', left_pos)
-            
-            right_pos = comp.get_right_port_scene_pos()
-            dist = (scene_pos - right_pos).manhattanLength()
-            if dist < best_dist:
-                best_dist = dist
-                best = (comp, 'right', right_pos)
+            for port_type in ('left', 'right', 'terminal'):
+                if comp.get_port(port_type) is None:
+                    continue
+                port_pos = comp.get_port_scene_pos(port_type)
+                dist = (scene_pos - port_pos).manhattanLength()
+                if dist < best_dist:
+                    best_dist = dist
+                    best = (comp, port_type, port_pos)
         
         return best
     
@@ -853,7 +921,7 @@ class CircuitCanvas(QGraphicsView):
             return ["电路为空"]
 
         # 构建 solver 需要的导线信息
-        # WireItem 的 start_port/end_port 是 'left'/'right' 字符串
+        # WireItem 的 start_port/end_port 是 'left'/'right'/'terminal' 字符串
         # solver 需要通过 id(port) 来识别节点
         class WireInfo:
             def __init__(self, start_port_obj, end_port_obj):
@@ -862,12 +930,8 @@ class CircuitCanvas(QGraphicsView):
 
         solver_wires = []
         for wire in self.wires:
-            start_port_obj = (wire.start_comp.left_port
-                              if wire.start_port == 'left'
-                              else wire.start_comp.right_port)
-            end_port_obj = (wire.end_comp.left_port
-                            if wire.end_port == 'left'
-                            else wire.end_comp.right_port)
+            start_port_obj = wire.start_comp.get_port(wire.start_port)
+            end_port_obj = wire.end_comp.get_port(wire.end_port)
             solver_wires.append(WireInfo(start_port_obj, end_port_obj))
 
         solver = CircuitSolver()
