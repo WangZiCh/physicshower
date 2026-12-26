@@ -1,5 +1,18 @@
 # Physicshower
 
+[简体中文](README.md) | **English**
+
+[![GitHub Stars](https://img.shields.io/github/stars/WangZiCh/physicshower?style=social)](https://github.com/WangZiCh/physicshower/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/WangZiCh/physicshower?style=flat-square&logo=github&label=Forks)](https://github.com/WangZiCh/physicshower/forks)
+[![GitHub Issues](https://img.shields.io/github/issues/WangZiCh/physicshower?style=flat-square&logo=github&label=Issues)](https://github.com/WangZiCh/physicshower/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/WangZiCh/physicshower?style=flat-square&logo=git&label=Last%20Commit)](https://github.com/WangZiCh/physicshower/commits)
+[![License](https://img.shields.io/github/license/WangZiCh/physicshower?style=flat-square&label=License)](LICENSE)
+[![Top Language](https://img.shields.io/github/languages/top/WangZiCh/physicshower?style=flat-square&label=Top%20Language)](https://github.com/WangZiCh/physicshower/search?l=python)
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![PySide6](https://img.shields.io/badge/PySide6-Qt%206-41CD52?style=flat-square&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/)
+[![numpy](https://img.shields.io/badge/numpy-2.x-013243?style=flat-square&logo=numpy&logoColor=white)](https://numpy.org/)
+
 > A circuit drawing and simulation tool for middle school physics education
 
 Place circuit components on the canvas and connect them with wires. The program automatically solves the circuit and displays the current and voltage readings of each component in real time, helping students understand series, parallel, and mixed circuits.
@@ -17,6 +30,7 @@ Place circuit components on the canvas and connect them with wires. The program 
 - [Packaging as an Executable](#packaging-as-an-executable)
 - [Project Structure](#project-structure)
 - [Known Limitations](#known-limitations)
+- [GitHub Stats](#github-stats)
 - [License](#license)
 
 ---
@@ -145,6 +159,21 @@ physicshower/
 - Only DC steady-state circuits are supported; AC, capacitors, inductors, and transient processes are not covered.
 - The diode uses an ideal piecewise-linear model and does not simulate real V-I characteristic curves.
 - Saving/loading circuit files is not supported at present.
+
+---
+
+## GitHub Stats
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=WangZiCh&repo=physicshower&show_icons=true&hide_border=true" alt="GitHub Stats" height="165" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=WangZiCh&repo=physicshower&layout=compact&hide_border=true" alt="Top Languages" height="165" />
+</p>
+
+<p align="center">
+  <img src="https://api.star-history.com/svg?repos=WangZiCh/physicshower&type=Date" alt="Star History" width="600" />
+</p>
+
+If this project helps you, feel free to give it a ⭐ Star!
 
 ---
 

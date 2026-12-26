@@ -2,6 +2,17 @@
 
 **简体中文** | [English](README.en.md)
 
+[![GitHub Stars](https://img.shields.io/github/stars/WangZiCh/physicshower?style=social)](https://github.com/WangZiCh/physicshower/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/WangZiCh/physicshower?style=flat-square&logo=github&label=Forks)](https://github.com/WangZiCh/physicshower/forks)
+[![GitHub Issues](https://img.shields.io/github/issues/WangZiCh/physicshower?style=flat-square&logo=github&label=Issues)](https://github.com/WangZiCh/physicshower/issues)
+[![Last Commit](https://img.shields.io/github/last-commit/WangZiCh/physicshower?style=flat-square&logo=git&label=Last%20Commit)](https://github.com/WangZiCh/physicshower/commits)
+[![License](https://img.shields.io/github/license/WangZiCh/physicshower?style=flat-square&label=License)](LICENSE)
+[![Top Language](https://img.shields.io/github/languages/top/WangZiCh/physicshower?style=flat-square&label=Top%20Language)](https://github.com/WangZiCh/physicshower/search?l=python)
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![PySide6](https://img.shields.io/badge/PySide6-Qt%206-41CD52?style=flat-square&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/)
+[![numpy](https://img.shields.io/badge/numpy-2.x-013243?style=flat-square&logo=numpy&logoColor=white)](https://numpy.org/)
+
 > 面向初中物理教学的电路绘制与仿真工具
 
 在画布上放置电路元件、用导线连接成电路，程序会自动求解并实时显示各元件的电流、电压示数，帮助理解串联、并联及混联电路。
@@ -19,6 +30,7 @@
 - [打包为可执行文件](#打包为可执行文件)
 - [项目结构](#项目结构)
 - [已知限制](#已知限制)
+- [GitHub 统计](#github-统计)
 - [许可证](#许可证)
 
 ---
@@ -147,6 +159,21 @@ physicshower/
 - 仅支持直流稳态电路，不涉及交流电、电容、电感及瞬态过程。
 - 二极管采用理想分段线性模型，不模拟真实伏安特性曲线。
 - 当前不支持保存/加载电路文件。
+
+---
+
+## GitHub 统计
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=WangZiCh&repo=physicshower&show_icons=true&hide_border=true" alt="GitHub 统计" height="165" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=WangZiCh&repo=physicshower&layout=compact&hide_border=true" alt="主要语言" height="165" />
+</p>
+
+<p align="center">
+  <img src="https://api.star-history.com/svg?repos=WangZiCh/physicshower&type=Date" alt="Star 历史" width="600" />
+</p>
+
+如果这个项目对你有帮助，欢迎点一个 ⭐ Star 支持一下！
 
 ---
 
