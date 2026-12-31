@@ -26,3 +26,6 @@ git-commit-message.md
 Thumbs.db
 .DS_Store
 desktop.ini
+
+# 其他文件
+build.bat
