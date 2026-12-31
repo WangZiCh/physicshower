@@ -31,7 +31,14 @@ class CircuitSolver:
         if not all_nodes:
             return SimulationResult({}, {}, {}, ["电路为空"])
 
-        # 2. 选择参考节点
+        # 2. 仅保留与电压源连通的节点：没有电源的孤立子网络电流恒为 0，不参与求解
+        energized_nodes = self._find_energized_nodes(components, port_to_node)
+        port_to_node = {pid: node for pid, node in port_to_node.items() if node in energized_nodes}
+        all_nodes = energized_nodes
+        if not all_nodes:
+            return SimulationResult({}, {}, {}, [])
+
+        # 3. 选择参考节点
         ground_node = self._select_ground_node(components, port_to_node, all_nodes)
 
         # 3. 识别电压源（电池和电池组）
@@ -282,6 +289,35 @@ class CircuitSolver:
         if idx_p > 0 and idx_n > 0:
             G[idx_p - 1, idx_n - 1] -= G_val
             G[idx_n - 1, idx_p - 1] -= G_val
+
+    def _find_energized_nodes(self, components: list, port_to_node: Dict[int, int]) -> set:
+        """找出与电压源连通的节点（无电源的孤立子网络不参与求解）"""
+        adjacency = {node: set() for node in port_to_node.values()}
+        source_nodes = set()
+
+        for comp in components:
+            if comp.comp_type in ['battery', 'battery_pack']:
+                for port_attr in ('left_port', 'right_port'):
+                    port = getattr(comp, port_attr, None)
+                    if port is not None and id(port) in port_to_node:
+                        source_nodes.add(port_to_node[id(port)])
+            if not self._is_active_component(comp):
+                continue
+            node_p = port_to_node.get(id(comp.left_port))
+            node_n = port_to_node.get(id(comp.right_port))
+            if node_p is not None and node_n is not None and node_p != node_n:
+                adjacency[node_p].add(node_n)
+                adjacency[node_n].add(node_p)
+
+        energized = set()
+        stack = list(source_nodes)
+        while stack:
+            node = stack.pop()
+            if node in energized:
+                continue
+            energized.add(node)
+            stack.extend(adjacency[node] - energized)
+        return energized
 
     def _build_node_mapping(self, components: list, wires: list) -> Dict[int, int]:
         """使用并查集构建端口到节点的映射"""
